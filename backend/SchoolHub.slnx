@@ -1,2 +1,8 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SchoolHub.Api/SchoolHub.Api.csproj" />
+    <Project Path="src/SchoolHub.Application/SchoolHub.Application.csproj" />
+    <Project Path="src/SchoolHub.Domain/SchoolHub.Domain.csproj" />
+    <Project Path="src/SchoolHub.Infrastructure/SchoolHub.Infrastructure.csproj" />
+  </Folder>
 </Solution>
