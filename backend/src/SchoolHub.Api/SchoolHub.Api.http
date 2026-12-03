@@ -1,0 +1,6 @@
+@SchoolHub.Api_HostAddress = http://localhost:5255
+
+GET {{SchoolHub.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
