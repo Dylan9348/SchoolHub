@@ -1,0 +1,11 @@
+
+namespace SchoolHub.Domain.Errors;
+
+public sealed record DomainError(ErrorType Code, string Field, string Message)
+{
+    public static DomainError Required(string field) => new(ErrorType.Required, field, $"{field} is required");
+    public static DomainError TooLong(string field, object maxValue) => new(ErrorType.TooLong, field, $"{field} cannot be longer than {maxValue}");
+    public static DomainError TooShort(string field, object minValue) => new(ErrorType.TooShort, field, $"{field} cannot be shorter than {minValue}");
+    public static DomainError InvalidFormat(string field, string message) => new(ErrorType.InvalidFormat, field, message);
+    public static DomainError InvalidCharacters(string field, string message) => new(ErrorType.InvalidCharacters, field, message);
+}
