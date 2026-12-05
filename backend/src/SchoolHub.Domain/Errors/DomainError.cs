@@ -1,7 +1,7 @@
 
 namespace SchoolHub.Domain.Errors;
 
-public sealed record DomainError(ErrorType Code, string Field, string Message)
+public sealed record DomainError(ErrorType Type, string Field, string Message)
 {
     public static DomainError Required(string field) => new(ErrorType.Required, field, $"{field} is required");
     public static DomainError TooLong(string field, object maxValue) => new(ErrorType.TooLong, field, $"{field} cannot be longer than {maxValue}");
