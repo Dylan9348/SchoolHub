@@ -17,47 +17,40 @@ public sealed partial record Username
 
     public static Username Create(string? input)
     {
-        if (TryCreate(input, out var username, out var error))
-            return username;
-
-        throw new BusinessRuleValidationException(error);        
-    }
-
-    public static bool TryCreate(
-        string? input, 
-        [NotNullWhen(true)] out Username? username, 
-        [NotNullWhen(false)] out DomainError? error
-    )
-    {
-        username = null;
-        error = null;
 
         if (string.IsNullOrWhiteSpace(input))
-        {
-            error = DomainError.Required(nameof(Username));
-            return false;
-        }
+            throw new BusinessRuleValidationException(
+                DomainError.Required(
+                    nameof(Username)
+                )
+            );
 
-        if (input.Length < MinLength)
-        {
-            error = DomainError.TooShort(nameof(Username), MinLength);
-            return false;
-        }
+        var value = input.Trim();
 
-        if (input.Length > MaxLength)
-        {
-            error = DomainError.TooLong(nameof(Username), MaxLength);
-            return false;
-        }
+        if (value.Length < MinLength)
+            throw new BusinessRuleValidationException(DomainError.TooShort(
+                    nameof(Username), 
+                    MinLength
+                )
+            );
 
-        if (!AllowedCharacters().IsMatch(input))
-        {
-            error = DomainError.InvalidCharacters(nameof(Username), "Username can only contain letters, numbers and underscores.");
-            return false;
-        }
+        if (value.Length > MaxLength)
+            throw new BusinessRuleValidationException(
+                DomainError.TooLong(
+                    nameof(Username), 
+                    MaxLength
+                )
+            );
+
+        if (!AllowedCharacters().IsMatch(value))
+            throw new BusinessRuleValidationException(
+                DomainError.InvalidCharacters(
+                    nameof(Username), 
+                    "Username can only contain letters, numbers and underscores."
+                )
+            );
         
-        username = new(input);
-        return true;
+        return new Username(value);
     }
 
     [GeneratedRegex(@"^[a-zA-Z0-9_]+\z")]
