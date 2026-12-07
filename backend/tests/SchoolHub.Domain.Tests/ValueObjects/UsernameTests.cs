@@ -3,53 +3,135 @@ using SchoolHub.Domain.ValueObjects;
 using SchoolHub.Domain.Errors;
 using AwesomeAssertions;
 using AwesomeAssertions.Execution;
+using SchoolHub.Domain.Exceptions;
 
 namespace SchoolHub.Domain.Tests.ValueObjects;
 
 public class UsernameTests
 {
-    public static TheoryData<string> TooShortValues()
+    [Fact]
+    public void Create_WithMinimumLength_ShouldSucceed()
     {
-        var data = new TheoryData<string>();
+        // Arrange
+        var minimum = new string('a', Username.MinLength);
 
-        for (var length = 1; length < Username.MinLength; length++)
-        {
-            data.Add(new string('a', length));
-        }
+        // Act
+        var username = Username.Create(minimum);
 
-        return data;
-    }
-
-    [Theory]
-    [MemberData(nameof(TooShortValues))]
-    public void TryCreate_WithTooShortValue_ReturnsFalseAndTooShortError(string value)
-    {
-        var isValid = Username.TryCreate(value, out var username, out var error);
-
-        using (new AssertionScope())
-        {
-            isValid.Should().BeFalse();
-            username.Should().BeNull();
-
-            error.Should().NotBeNull();
-            error.Type.Should().Be(ErrorType.TooShort);
-        }
+        // Assert
+        username.Value.Should().Be(minimum);
     }
 
     [Fact]
-    public void TryCreate_WithMinimumLength_ReturnsTrue()
+    public void Create_WithTooShortLength_ShouldThrowTooShort()
     {
-        var value = new string('a', Username.MinLength);
+        // Arrange
+        var tooShort = new string('a', Username.MinLength - 1);
 
-        var isValid = Username.TryCreate(value, out var username, out var error);
+        // Act
+        var act = () => Username.Create(tooShort);
 
-        using (new AssertionScope())
-        {
-            isValid.Should().BeTrue();
-            error.Should().BeNull();
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.TooShort);
+    }
 
-            username.Should().NotBeNull();
-            username.Value.Should().Be(value);
-        }
+    [Fact]
+    public void Create_WithMaximumLength_ShouldSucceed()
+    {
+        // Arrange
+        var maximum = new string('a', Username.MaxLength);
+
+        // Act
+        var username = Username.Create(maximum);
+
+        // Assert
+        username.Value.Should().Be(maximum);
+    }
+
+    [Fact]
+    public void Create_WithTooLongLength_ShouldThrowTooLong()
+    {
+        // Arrange
+        var tooLong = new string('a', Username.MaxLength + 1);
+
+        // Act
+        var act = () => Username.Create(tooLong);
+
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.TooLong);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("        ")]
+    [InlineData("")]
+    public void Create_WithMissingValue_ShouldThrowRequired(string? value)
+    {
+        // Act
+        var act = () => Username.Create(value);
+
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>() 
+            .Which.Error.Type.Should().Be(ErrorType.Required);
+    }
+
+    [Theory]
+    [InlineData("a&b&c&d&e&f&g")]
+    [InlineData("we're us")]
+    [InlineData("hello, world")]
+    [InlineData("Trixie Lulamoon")]
+    [InlineData("José Ramón Pérez")]
+    [InlineData("Hola-Mundo")]
+    public void Create_WithInvalidCharacters_ShouldThrowInvalidCharacters(string value)
+    {
+        // Act
+        var act = () => Username.Create(value);
+
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidCharacters);
+    }
+
+    [Theory]
+    [InlineData("  abcdef  ", "abcdef")]
+    [InlineData("\tabcdef\t", "abcdef")]
+    [InlineData("\nabcdef\n", "abcdef")]
+    [InlineData("\r\nabcdef\r\n", "abcdef")]
+    [InlineData("  user_123  ", "user_123")]
+    [InlineData(" \t\nAbCdEf\r\n ", "AbCdEf")]
+    [InlineData("\u00A0abcdef\u00A0", "abcdef")]
+    public void Create_WithSurroundingWhitespace_ShouldTrimValue(string input, string expected)
+    {
+        // Arrange
+        // (input and expected come from InlineData)
+
+        // Act
+        var username = Username.Create(input);
+
+        // Assert
+        username.Value.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Create_WithPaddedAndUnpaddedValue_ShouldBeEqual()
+    {
+        // Arrange
+        var padded = Username.Create("  abcdef  ");
+        var plain = Username.Create("abcdef");
+
+        // Act
+        var areEqual = padded == plain;
+
+        // Assert
+        using var scope = new AssertionScope();
+        areEqual.Should().BeTrue();
+        padded.Should().Be(plain);
+        padded.GetHashCode().Should().Be(plain.GetHashCode());
     }
 }
