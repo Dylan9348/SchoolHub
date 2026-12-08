@@ -1,3 +1,4 @@
+
 using SchoolHub.Domain.ValueObjects;
 using SchoolHub.Domain.Errors;
 using AwesomeAssertions;
@@ -9,8 +10,9 @@ public class PasswordHashTests
 {
     [Theory]
     [InlineData(null)]
-    [InlineData(new byte[] { })]
-    public void Create_WithMissingValue_ShouldThrowRequired(byte[]? value)
+    [InlineData("")]
+    [InlineData("        ")]
+    public void Create_WithMissingValue_ShouldThrowRequired(string? value)
     {
         // Act
         var act = () => PasswordHash.Create(value);
@@ -22,15 +24,15 @@ public class PasswordHashTests
     }
 
     [Theory]
-    [InlineData(new byte[] { 0x01, 0x02, 0x03, 0x04 })]
-    [InlineData(new byte[] { 0xFF, 0x00, 0x7A, 0x10 })]
-    [InlineData(new byte[] { 0xDE, 0xAD, 0xBE, 0xEF })]
-    public void Create_WithValidHash_ShouldSucceed(byte[] value)
+    [InlineData("AQAAAAIAAYagAAAAEExampleHashValue==")]
+    [InlineData("$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW")]
+    [InlineData("$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$examplehashvalue")]
+    public void Create_WithValidHash_ShouldSucceed(string value)
     {
         // Act
         var passwordHash = PasswordHash.Create(value);
 
         // Assert
-        passwordHash.Hash.Should().Equal(value);
+        passwordHash.Hash.Should().Be(value);
     }
 }
