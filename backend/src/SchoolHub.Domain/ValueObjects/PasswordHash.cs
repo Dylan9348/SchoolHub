@@ -6,19 +6,19 @@ namespace SchoolHub.Domain.ValueObjects;
 
 public sealed record PasswordHash
 {
-    public byte[] Hash { get; private set; }
+    public string Hash { get; private set; }
 
-    private PasswordHash(byte[] hash) => Hash = hash;
+    private PasswordHash(string hash) => Hash = hash;
 
-    public static PasswordHash Create(byte[]? hash)
+    public static PasswordHash Create(string? hash)
     {
-        if (hash is null || hash.Length <= 0)
+        if (string.IsNullOrWhiteSpace(hash))
             throw new BusinessRuleValidationException(
                 DomainError.Required(
                     nameof(PasswordHash)
                 )
             );
         
-        return new PasswordHash(hash);
+        return new PasswordHash(hash.Trim());
     }
 }
