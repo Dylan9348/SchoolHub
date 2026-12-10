@@ -7,4 +7,6 @@ public abstract class BaseEntity
 
     public DateTime CreatedAt { get; protected init; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; protected set; }
+
+    public void Update() => UpdatedAt = DateTime.UtcNow;
 }
