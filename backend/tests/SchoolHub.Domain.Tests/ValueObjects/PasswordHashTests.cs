@@ -33,6 +33,6 @@ public class PasswordHashTests
         var passwordHash = PasswordHash.Create(value);
 
         // Assert
-        passwordHash.Hash.Should().Be(value);
+        passwordHash.Value.Should().Be(value);
     }
 }

@@ -6,9 +6,9 @@ namespace SchoolHub.Domain.ValueObjects;
 
 public sealed record PasswordHash
 {
-    public string Hash { get; private set; }
+    public string Value { get; private set; }
 
-    private PasswordHash(string hash) => Hash = hash;
+    private PasswordHash(string hash) => Value = hash;
 
     public static PasswordHash Create(string? hash)
     {
