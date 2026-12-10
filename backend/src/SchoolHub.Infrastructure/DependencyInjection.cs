@@ -1,0 +1,38 @@
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using SchoolHub.Infrastructure.Persistence;
+
+namespace SchoolHub.Infrastructure;
+
+public static class DependencyInjection
+{
+    private static string GetPostgresEnvVar(string name)
+    {
+        var varName = "POSTGRES_" + name;
+        return Environment.GetEnvironmentVariable(varName) ?? throw new ArgumentNullException(varName);
+    }
+
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    {
+        var host = GetPostgresEnvVar("HOST");
+        var port = GetPostgresEnvVar("PORT");
+        var username = GetPostgresEnvVar("USERNAME");
+        var database = GetPostgresEnvVar("DATABASE");
+        var password = GetPostgresEnvVar("PASSWORD");
+
+        services.AddDbContext<AppDbContext>(
+            options =>
+            {
+                options.UseNpgsql($"Host={host};Port={port};Username={username};Database={database};password={password}", 
+                npgsql =>
+                {
+                    npgsql.MigrationsAssembly(AssemblyReference.Assembly.FullName);
+                })
+                .UseSnakeCaseNamingConvention();
+            }
+        );
+
+        return services;
+    }
+}
