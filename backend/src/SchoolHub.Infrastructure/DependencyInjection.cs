@@ -1,7 +1,12 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SchoolHub.Application.Interfaces;
+using SchoolHub.Domain.Interfaces;
+using SchoolHub.Domain.Interfaces.Repositories;
 using SchoolHub.Infrastructure.Persistence;
+using SchoolHub.Infrastructure.Persistence.Repositories;
+using SchoolHub.Infrastructure.Services;
 
 namespace SchoolHub.Infrastructure;
 
@@ -32,6 +37,12 @@ public static class DependencyInjection
                 .UseSnakeCaseNamingConvention();
             }
         );
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+
+        services.AddScoped<IUserRepository, UserRepository>();
 
         return services;
     }
