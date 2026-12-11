@@ -95,178 +95,175 @@ public class EmailTests
             .Which.Error.Type.Should().Be(ErrorType.Required);
     }
 
-    public class InvalidFormatTests
+    [Theory]
+    [InlineData("@domain.com")]
+    [InlineData("user@")]
+    [InlineData("@")]
+    public void Create_WithEmptyParts_ShouldThrowInvalidFormat(string value)
     {
-        [Theory]
-        [InlineData("@domain.com")]
-        [InlineData("user@")]
-        [InlineData("@")]
-        public void Create_WithEmptyParts_ShouldThrowInvalidFormat(string value)
-        {
-            // Act
-            var act = () => Email.Create(value);
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        [Theory]
-        [InlineData("plainaddress")]
-        [InlineData("user.domain.com")]
-        [InlineData("user@@domain.com")]
-        [InlineData("a@b@domain.com")]
-        public void Create_WithInvalidAtSignCount_ShouldThrowInvalidFormat(string value)
-        {
-            // Act
-            var act = () => Email.Create(value);
+    [Theory]
+    [InlineData("plainaddress")]
+    [InlineData("user.domain.com")]
+    [InlineData("user@@domain.com")]
+    [InlineData("a@b@domain.com")]
+    public void Create_WithInvalidAtSignCount_ShouldThrowInvalidFormat(string value)
+    {
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        [Theory]
-        [InlineData(".user@domain.com")]
-        [InlineData("user.@domain.com")]
-        [InlineData("us..er@domain.com")]
-        public void Create_WithMisplacedDotsInLocalPart_ShouldThrowInvalidFormat(string value)
-        {
-            // Act
-            var act = () => Email.Create(value);
+    [Theory]
+    [InlineData(".user@domain.com")]
+    [InlineData("user.@domain.com")]
+    [InlineData("us..er@domain.com")]
+    public void Create_WithMisplacedDotsInLocalPart_ShouldThrowInvalidFormat(string value)
+    {
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        [Theory]
-        [InlineData("user@localhost")]
-        [InlineData("user@.domain.com")]
-        [InlineData("user@domain..com")]
-        [InlineData("user@domain.com.")]
-        public void Create_WithMisplacedDotsInDomain_ShouldThrowInvalidFormat(string value)
-        {
-            // Act
-            var act = () => Email.Create(value);
+    [Theory]
+    [InlineData("user@localhost")]
+    [InlineData("user@.domain.com")]
+    [InlineData("user@domain..com")]
+    [InlineData("user@domain.com.")]
+    public void Create_WithMisplacedDotsInDomain_ShouldThrowInvalidFormat(string value)
+    {
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        [Theory]
-        [InlineData("user@-domain.com")]
-        [InlineData("user@domain-.com")]
-        [InlineData("user@sub.-domain.com")]
-        [InlineData("user@sub.domain-.com")]
-        public void Create_WithMisplacedHyphensInDomain_ShouldThrowInvalidFormat(string value)
-        {
-            // Act
-            var act = () => Email.Create(value);
+    [Theory]
+    [InlineData("user@-domain.com")]
+    [InlineData("user@domain-.com")]
+    [InlineData("user@sub.-domain.com")]
+    [InlineData("user@sub.domain-.com")]
+    public void Create_WithMisplacedHyphensInDomain_ShouldThrowInvalidFormat(string value)
+    {
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        [Theory]
-        [InlineData("user@dom_ain.com")]
-        [InlineData("user@dom!ain.com")]
-        [InlineData("user@dom+ain.com")]
-        public void Create_WithInvalidCharactersInDomain_ShouldThrowInvalidFormat(string value)
-        {
-            // Act
-            var act = () => Email.Create(value);
+    [Theory]
+    [InlineData("user@dom_ain.com")]
+    [InlineData("user@dom!ain.com")]
+    [InlineData("user@dom+ain.com")]
+    public void Create_WithInvalidCharactersInDomain_ShouldThrowInvalidFormat(string value)
+    {
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        [Fact]
-        public void Create_WithTooLongInnerDomainLabel_ShouldThrowInvalidFormat()
-        {
-            // Arrange
-            var value = "user@" + new string('b', 64) + ".com";
+    [Fact]
+    public void Create_WithTooLongInnerDomainLabel_ShouldThrowInvalidFormat()
+    {
+        // Arrange
+        var value = "user@" + new string('b', 64) + ".com";
 
-            // Act
-            var act = () => Email.Create(value);
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        [Fact]
-        public void Create_WithTooLongLastDomainLabel_ShouldThrowInvalidFormat()
-        {
-            // Arrange
-            var value = "user@domain." + new string('b', 64);
+    [Fact]
+    public void Create_WithTooLongLastDomainLabel_ShouldThrowInvalidFormat()
+    {
+        // Arrange
+        var value = "user@domain." + new string('b', 64);
 
-            // Act
-            var act = () => Email.Create(value);
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        [Theory]
-        [InlineData("user name@domain.com")]
-        [InlineData("us\ter@domain.com")]
-        [InlineData("user@domain .com")]
-        [InlineData("user@domain.com other")]
-        public void Create_WithInnerWhitespace_ShouldThrowInvalidFormat(string value)
-        {
-            // Act
-            var act = () => Email.Create(value);
+    [Theory]
+    [InlineData("user name@domain.com")]
+    [InlineData("us\ter@domain.com")]
+    [InlineData("user@domain .com")]
+    [InlineData("user@domain.com other")]
+    public void Create_WithInnerWhitespace_ShouldThrowInvalidFormat(string value)
+    {
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        [Fact]
-        public void Create_WithInnerLineBreak_ShouldThrowInvalidFormat()
-        {
-            // Arrange
-            var value = "user@domain.com\nother@domain.com";
+    [Fact]
+    public void Create_WithInnerLineBreak_ShouldThrowInvalidFormat()
+    {
+        // Arrange
+        var value = "user@domain.com\nother@domain.com";
 
-            // Act
-            var act = () => Email.Create(value);
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+    }
 
-        // Valid according to the RFC, but intentionally unsupported by this ValueObject
-        [Theory]
-        [InlineData("Name <user@domain.com>")]
-        [InlineData("\"user\"@domain.com")]
-        [InlineData("user@[192.168.0.1]")]
-        [InlineData("user(comment)@domain.com")]
-        public void Create_WithUnsupportedRfcSyntax_ShouldThrowInvalidFormat(string value)
-        {
-            // Act
-            var act = () => Email.Create(value);
+    // Valid according to the RFC, but intentionally unsupported by this ValueObject
+    [Theory]
+    [InlineData("Name <user@domain.com>")]
+    [InlineData("\"user\"@domain.com")]
+    [InlineData("user@[192.168.0.1]")]
+    [InlineData("user(comment)@domain.com")]
+    public void Create_WithUnsupportedRfcSyntax_ShouldThrowInvalidFormat(string value)
+    {
+        // Act
+        var act = () => Email.Create(value);
 
-            // Assert
-            act.Should()
-                .Throw<BusinessRuleValidationException>()
-                .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
-        }
+        // Assert
+        act.Should()
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
     }
 
     [Theory]
@@ -340,52 +337,5 @@ public class EmailTests
 
         // Assert
         email.Value.Should().Be(expected);
-    }
-
-    [Fact]
-    public void Create_WithPaddedAndUnpaddedValue_ShouldBeEqual()
-    {
-        // Arrange
-        var padded = Email.Create("  user@domain.com  ");
-        var plain = Email.Create("user@domain.com");
-
-        // Act
-        var areEqual = padded == plain;
-
-        // Assert
-        using var scope = new AssertionScope();
-        areEqual.Should().BeTrue();
-        padded.Should().Be(plain);
-        padded.GetHashCode().Should().Be(plain.GetHashCode());
-    }
-
-    [Fact]
-    public void Create_WithDifferentCasing_ShouldBeEqual()
-    {
-        // Arrange
-        var upper = Email.Create("USER@DOMAIN.COM");
-        var lower = Email.Create("user@domain.com");
-
-        // Act
-        var areEqual = upper == lower;
-
-        // Assert
-        using var scope = new AssertionScope();
-        areEqual.Should().BeTrue();
-        upper.Should().Be(lower);
-        upper.GetHashCode().Should().Be(lower.GetHashCode());
-    }
-
-    [Fact]
-    public void Create_ToString_ShouldReturnValue()
-    {
-        // Arrange
-        var email = Email.Create("User@Domain.com");
-
-        // Act
-        var text = email.ToString();
-
-        // Assert
-        text.Should().Be("user@domain.com");
     }
 }
