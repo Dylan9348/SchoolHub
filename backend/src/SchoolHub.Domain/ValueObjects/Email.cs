@@ -53,8 +53,6 @@ public sealed partial record Email
         return new Email(value);
     }
 
-    public override string ToString() => Value;
-
     // Local part: RFC 5322 "atext" characters separated by single dots.
     // Domain: DNS labels (1-63 chars, no leading/trailing hyphen), at least one dot.
     [
