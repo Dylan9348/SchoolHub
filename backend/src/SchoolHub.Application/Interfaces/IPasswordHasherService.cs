@@ -5,6 +5,6 @@ namespace SchoolHub.Application.Interfaces;
 
 public interface IPasswordHasherService
 {
-    string Hash(string password);
+    PasswordHash Hash(string password);
     bool Verify(string password, PasswordHash passwordHash);
 }
