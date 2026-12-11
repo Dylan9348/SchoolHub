@@ -19,4 +19,8 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SchoolHub.Infrastructure\SchoolHub.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
