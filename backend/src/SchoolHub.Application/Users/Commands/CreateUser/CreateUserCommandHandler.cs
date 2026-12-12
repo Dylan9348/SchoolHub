@@ -12,9 +12,9 @@ public sealed class CreateUserCommandHandler(
     IPasswordHasherService passwordHasher,
     IUserRepository userRepository,
     IUnitOfWork unitOfWork
-) : IRequestHandler<CreateUserCommand, Guid>
+) : IRequestHandler<CreateUserCommand, SchoolHubUser>
 {
-    public async Task<Guid> Handle(
+    public async Task<SchoolHubUser> Handle(
         CreateUserCommand request,
         CancellationToken cancellationToken = default
     )
@@ -29,6 +29,6 @@ public sealed class CreateUserCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return user.Id;
+        return user;
     }
 }
