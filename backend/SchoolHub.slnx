@@ -6,6 +6,8 @@
     <Project Path="src/SchoolHub.Infrastructure/SchoolHub.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/SchoolHub.Application.Tests/SchoolHub.Application.Tests.csproj" />
     <Project Path="tests/SchoolHub.Domain.Tests/SchoolHub.Domain.Tests.csproj" />
+    <Project Path="tests/SchoolHub.Infrastructure.Tests/SchoolHub.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>
