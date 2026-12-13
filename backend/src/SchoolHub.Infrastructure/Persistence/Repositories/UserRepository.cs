@@ -16,8 +16,8 @@ public class UserRepository(
     }
 
     public async Task<bool> ExistsAsync(Username username, CancellationToken cancellationToken = default)
-        => await context.Users.AnyAsync(u => u.Username.Value == username.Value, cancellationToken);
+        => await context.Users.AnyAsync(u => u.Username == username, cancellationToken);
 
     public async Task<bool> ExistsAsync(Email email, CancellationToken cancellationToken = default)
-        => await context.Users.AnyAsync(u => u.Email.Value == email.Value, cancellationToken);
+        => await context.Users.AnyAsync(u => u.Email == email, cancellationToken);
 }
