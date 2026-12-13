@@ -8,4 +8,4 @@ public sealed record CreateUserCommand(
     string Username,
     string Password,
     string Email
-) : IRequest<SchoolHubUser?>;
+) : IRequest<SchoolHubUser>;

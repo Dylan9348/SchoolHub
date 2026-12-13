@@ -2,6 +2,8 @@
 using MediatR;
 using SchoolHub.Application.Interfaces;
 using SchoolHub.Domain.Entities;
+using SchoolHub.Domain.Errors;
+using SchoolHub.Domain.Exceptions;
 using SchoolHub.Domain.Interfaces;
 using SchoolHub.Domain.Interfaces.Repositories;
 using SchoolHub.Domain.ValueObjects;
@@ -12,9 +14,9 @@ public sealed class CreateUserCommandHandler(
     IPasswordHasherService passwordHasher,
     IUserRepository userRepository,
     IUnitOfWork unitOfWork
-) : IRequestHandler<CreateUserCommand, SchoolHubUser?>
+) : IRequestHandler<CreateUserCommand, SchoolHubUser>
 {
-    public async Task<SchoolHubUser?> Handle(
+    public async Task<SchoolHubUser> Handle(
         CreateUserCommand request,
         CancellationToken cancellationToken = default
     )
@@ -26,12 +28,12 @@ public sealed class CreateUserCommandHandler(
         var usernameTaken = await userRepository.ExistsAsync(username, cancellationToken);
 
         if (usernameTaken)
-            return null;
+            throw new BusinessRuleValidationException(DomainError.AlreadyTaken(nameof(Username)));
 
         var emailTaken = await userRepository.ExistsAsync(email, cancellationToken);
 
         if (emailTaken)
-            return null;
+            throw new BusinessRuleValidationException(DomainError.AlreadyTaken(nameof(Email)));
 
         var user = new SchoolHubUser(username, passwordHash, email);
 
