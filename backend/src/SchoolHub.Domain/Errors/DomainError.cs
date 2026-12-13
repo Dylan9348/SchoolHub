@@ -8,4 +8,5 @@ public sealed record DomainError(ErrorType Type, string Field, string Message)
     public static DomainError TooShort(string field, object minValue) => new(ErrorType.TooShort, field, $"{field} cannot be shorter than {minValue}");
     public static DomainError InvalidFormat(string field, string message) => new(ErrorType.InvalidFormat, field, message);
     public static DomainError InvalidCharacters(string field, string message) => new(ErrorType.InvalidCharacters, field, message);
+    public static DomainError AlreadyTaken(string field) => new(ErrorType.AlreadyTaken, field,  $"{field} already taken.");
 }

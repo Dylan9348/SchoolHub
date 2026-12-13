@@ -7,5 +7,6 @@ public enum ErrorType
     TooShort,
     InvalidFormat,
     InvalidCharacters,
-    Required
+    Required,
+    AlreadyTaken
 }
