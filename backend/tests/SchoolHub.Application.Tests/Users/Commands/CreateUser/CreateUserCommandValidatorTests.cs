@@ -17,7 +17,7 @@ public class CreateUserCommandValidatorTests
         new("user_123", "Password1", "user@example.com");
 
     [Fact]
-    public void Validate_UsernameWithTooShortLength_ShouldHaveMinLengthError()
+    public void Validate_UsernameWithTooShortLength_ShouldHaveTooShortError()
     {
         // Arrange
         var command = ValidCommand() with { Username = new string('a', Username.MinLength - 1) };
@@ -28,11 +28,11 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Username) &&
-            e.ErrorMessage == ValidationMessages.MinLength);
+            e.ErrorCode == ValidationCodes.TooShort);
     }
 
     [Fact]
-    public void Validate_UsernameWithTooLongLength_ShouldHaveMaxLengthError()
+    public void Validate_UsernameWithTooLongLength_ShouldHaveTooLongError()
     {
         // Arrange
         var command = ValidCommand() with { Username = new string('a', Username.MaxLength + 1) };
@@ -43,7 +43,7 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Username) &&
-            e.ErrorMessage == ValidationMessages.MaxLength);
+            e.ErrorCode == ValidationCodes.TooLong);
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Username) &&
-            e.ErrorMessage == ValidationMessages.Required);
+            e.ErrorCode == ValidationCodes.Required);
     }
 
     [Theory]
@@ -69,7 +69,7 @@ public class CreateUserCommandValidatorTests
     [InlineData("\tabcdef\t")]
     [InlineData("\r\nabcdef\r\n")]
     [InlineData("\u00A0abcdef\u00A0")]
-    public void Validate_UsernameWithSurroundingWhitespace_ShouldHaveTrimmedError(string value)
+    public void Validate_UsernameWithSurroundingWhitespace_ShouldHaveNoTrimmedError(string value)
     {
         // Arrange
         var command = ValidCommand() with { Username = value };
@@ -80,7 +80,7 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Username) &&
-            e.ErrorMessage == ValidationMessages.Trimmed);
+            e.ErrorCode == ValidationCodes.NoTrimmed);
     }
 
     [Theory]
@@ -99,7 +99,7 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Username) &&
-            e.ErrorMessage == ValidationMessages.InvalidCharactersMessageLettersNumbersAndUnderscores);
+            e.ErrorCode == ValidationCodes.InvalidCharacters);
     }
 
     [Theory]
@@ -117,11 +117,11 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Password) &&
-            e.ErrorMessage == ValidationMessages.Required);
+            e.ErrorCode == ValidationCodes.Required);
     }
 
     [Fact]
-    public void Validate_PasswordWithTooShortLength_ShouldHaveMinLengthError()
+    public void Validate_PasswordWithTooShortLength_ShouldHaveTooShortError()
     {
         // Arrange
         var command = ValidCommand() with { Password = new string('a', PasswordPolicy.MinLength - 1) };
@@ -132,11 +132,11 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Password) &&
-            e.ErrorMessage == ValidationMessages.MinLength);
+            e.ErrorCode == ValidationCodes.TooShort);
     }
 
     [Fact]
-    public void Validate_PasswordWithTooLongLength_ShouldHaveMaxLengthError()
+    public void Validate_PasswordWithTooLongLength_ShouldHaveTooLongError()
     {
         // Arrange
         var command = ValidCommand() with { Password = new string('a', PasswordPolicy.MaxLength + 1) };
@@ -147,14 +147,14 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Password) &&
-            e.ErrorMessage == ValidationMessages.MaxLength);
+            e.ErrorCode == ValidationCodes.TooLong);
     }
 
     [Theory]
     [InlineData("  Password1  ")]
     [InlineData("\tPassword1\t")]
     [InlineData("\u00A0Password1\u00A0")]
-    public void Validate_PasswordWithSurroundingWhitespace_ShouldHaveTrimmedError(string value)
+    public void Validate_PasswordWithSurroundingWhitespace_ShouldHaveNoTrimmedError(string value)
     {
         // Arrange
         var command = ValidCommand() with { Password = value };
@@ -165,13 +165,13 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Password) &&
-            e.ErrorMessage == ValidationMessages.Trimmed);
+            e.ErrorCode == ValidationCodes.NoTrimmed);
     }
 
     [Theory]
     [InlineData("password1")]
     [InlineData("password123")]
-    public void Validate_PasswordWithoutUppercase_ShouldHaveUppercaseError(string value)
+    public void Validate_PasswordWithoutUppercase_ShouldHaveMissingUppercaseError(string value)
     {
         // Arrange
         var command = ValidCommand() with { Password = value };
@@ -182,13 +182,13 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Password) &&
-            e.ErrorMessage == ValidationMessages.MissingUppercaseMessage);
+            e.ErrorCode == ValidationCodes.MissingUppercase);
     }
 
     [Theory]
     [InlineData("PASSWORD1")]
     [InlineData("PASSWORD123")]
-    public void Validate_PasswordWithoutLowercase_ShouldHaveLowercaseError(string value)
+    public void Validate_PasswordWithoutLowercase_ShouldHaveMissingLowercaseError(string value)
     {
         // Arrange
         var command = ValidCommand() with { Password = value };
@@ -199,13 +199,13 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Password) &&
-            e.ErrorMessage == ValidationMessages.MissingLowercaseMessage);
+            e.ErrorCode == ValidationCodes.MissingLowercase);
     }
 
     [Theory]
     [InlineData("Passwordd")]
     [InlineData("PasswordABC")]
-    public void Validate_PasswordWithoutDigit_ShouldHaveDigitError(string value)
+    public void Validate_PasswordWithoutDigit_ShouldHaveMissingDigitError(string value)
     {
         // Arrange
         var command = ValidCommand() with { Password = value };
@@ -216,7 +216,7 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Password) &&
-            e.ErrorMessage == ValidationMessages.MissingDigitMessage);
+            e.ErrorCode == ValidationCodes.MissingDigit);
     }
 
     [Theory]
@@ -234,14 +234,14 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Email) &&
-            e.ErrorMessage == ValidationMessages.Required);
+            e.ErrorCode == ValidationCodes.Required);
     }
 
     [Theory]
     [InlineData("plainaddress")]
     [InlineData("@example.com")]
     [InlineData("user@")]
-    public void Validate_EmailWithInvalidFormat_ShouldHaveEmailFormatError(string value)
+    public void Validate_EmailWithInvalidFormat_ShouldHaveInvalidFormatError(string value)
     {
         // Arrange
         var command = ValidCommand() with { Email = value };
@@ -252,7 +252,7 @@ public class CreateUserCommandValidatorTests
         // Assert
         result.Errors.Should().Contain(e =>
             e.PropertyName == nameof(CreateUserCommand.Email) &&
-            e.ErrorMessage == ValidationMessages.EmailFormat);
+            e.ErrorCode == ValidationCodes.InvalidFormat);
     }
 
     [Fact]
