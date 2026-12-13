@@ -12,9 +12,9 @@ public sealed class CreateUserCommandHandler(
     IPasswordHasherService passwordHasher,
     IUserRepository userRepository,
     IUnitOfWork unitOfWork
-) : IRequestHandler<CreateUserCommand, SchoolHubUser>
+) : IRequestHandler<CreateUserCommand, SchoolHubUser?>
 {
-    public async Task<SchoolHubUser> Handle(
+    public async Task<SchoolHubUser?> Handle(
         CreateUserCommand request,
         CancellationToken cancellationToken = default
     )
@@ -22,6 +22,16 @@ public sealed class CreateUserCommandHandler(
         var username = Username.Create(request.Username);
         var email = Email.Create(request.Email);
         var passwordHash = passwordHasher.Hash(request.Password);
+
+        var usernameTaken = await userRepository.ExistsAsync(username, cancellationToken);
+
+        if (usernameTaken)
+            return null;
+
+        var emailTaken = await userRepository.ExistsAsync(email, cancellationToken);
+
+        if (emailTaken)
+            return null;
 
         var user = new SchoolHubUser(username, passwordHash, email);
 
