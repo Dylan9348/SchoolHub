@@ -1,0 +1,33 @@
+
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+
+namespace SchoolHub.Api.ExceptionHandlers;
+
+public sealed class GlobalExceptionHandler(
+    IProblemDetailsService problemDetailsService
+) : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    {
+        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+
+        var problemDetails = new ProblemDetails
+        {
+            Title = "Unexpected error",
+            Detail = "An Unexpected error ocurred",
+            Status = StatusCodes.Status500InternalServerError,
+        };
+
+        problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;
+
+        return await problemDetailsService.TryWriteAsync(
+            new ProblemDetailsContext
+            {
+                ProblemDetails = problemDetails,
+                HttpContext = httpContext,
+                Exception = exception
+            }
+        );
+    }
+}
