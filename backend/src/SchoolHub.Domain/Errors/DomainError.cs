@@ -1,6 +1,9 @@
 
 namespace SchoolHub.Domain.Errors;
 
+/// <summary>
+/// Represents a broken domain rule. Its message is sent to the API clients
+/// </summary>
 public sealed record DomainError(ErrorType Type, string Field, string Message)
 {
     public static DomainError Required(string field) => new(ErrorType.Required, field, $"{field} is required");
