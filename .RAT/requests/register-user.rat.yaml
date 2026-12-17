@@ -1,0 +1,11 @@
+name: register-user
+method: POST
+base_url: http://localhost:8000
+endpoint: /auth/register
+description: Register a user.
+body_base:
+  username: STRING
+  password: STRING
+  email: STRING
+headers_required: []
+query_params: []
