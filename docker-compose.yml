@@ -16,6 +16,8 @@ services:
       retries: 10
     networks:
       - backend
+    ports:
+      - "5432:5432"
 
   api:
     build: 
@@ -32,6 +34,7 @@ services:
       - POSTGRES_USERNAME=${POSTGRES_USERNAME}
       - POSTGRES_DATABASE=${POSTGRES_DATABASE}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - ASPNETCORE_ENVIRONMENT=Development
     depends_on:
       db:
         condition: service_healthy
