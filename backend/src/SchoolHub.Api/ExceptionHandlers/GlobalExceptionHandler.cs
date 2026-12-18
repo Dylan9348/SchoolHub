@@ -5,11 +5,15 @@ using Microsoft.AspNetCore.Mvc;
 namespace SchoolHub.Api.ExceptionHandlers;
 
 public sealed class GlobalExceptionHandler(
-    IProblemDetailsService problemDetailsService
+    IProblemDetailsService problemDetailsService,
+    ILogger<GlobalExceptionHandler> logger
 ) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
+        if (logger.IsEnabled(LogLevel.Error))
+            logger.LogError(exception, "An unexpected error ocurred: {ExceptionMessage}", exception.Message);
+
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
         var problemDetails = new ProblemDetails
