@@ -25,6 +25,8 @@ public sealed class DomainExceptionHandler(IProblemDetailsService problemDetails
             ErrorType.AlreadyTaken => (StatusCodes.Status409Conflict, "A domain rule was violated."),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error ocurred.")
         };
+
+        var message = code is StatusCodes.Status500InternalServerError ? "Please try again later." : domainException.Message;
         
         httpContext.Response.StatusCode = code;
 
@@ -32,7 +34,7 @@ public sealed class DomainExceptionHandler(IProblemDetailsService problemDetails
         {
             Status = code,
             Title = title,
-            Detail = domainException.Message
+            Detail = message
         };
 
         problemDetails.Extensions["code"] = domainException.Error.Type.ToString();
