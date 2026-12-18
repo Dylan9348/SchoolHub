@@ -18,8 +18,8 @@ public sealed class GlobalExceptionHandler(
 
         var problemDetails = new ProblemDetails
         {
-            Title = "Unexpected error",
-            Detail = "An Unexpected error ocurred",
+            Title = "An unexpected error ocurred",
+            Detail = "Please try again later.",
             Status = StatusCodes.Status500InternalServerError,
         };
 
