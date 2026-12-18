@@ -16,17 +16,19 @@ public sealed class DomainExceptionHandler(IProblemDetailsService problemDetails
         if (exception is not DomainException domainException)
             return false;
         
-        var (code, title) = domainException.Error.Type switch {
+        var code = domainException.Error.Type switch {
             ErrorType.TooLong
                 or ErrorType.TooShort
                 or ErrorType.InvalidFormat
                 or ErrorType.InvalidCharacters
-                or ErrorType.Required => (StatusCodes.Status400BadRequest, "A domain rule was violated."),
-            ErrorType.AlreadyTaken => (StatusCodes.Status409Conflict, "A domain rule was violated."),
-            _ => (StatusCodes.Status500InternalServerError, "An unexpected error ocurred.")
+                or ErrorType.Required => StatusCodes.Status400BadRequest,
+            ErrorType.AlreadyTaken => StatusCodes.Status409Conflict,
+            _ => StatusCodes.Status500InternalServerError
         };
 
-        var message = code is StatusCodes.Status500InternalServerError ? "Please try again later." : domainException.Message;
+        var (title, message) = code is StatusCodes.Status500InternalServerError 
+            ? ("An unexpected error occurred.", "Please try again later.") 
+            : ("A domain rule was violated.", domainException.Message);
         
         httpContext.Response.StatusCode = code;
 
