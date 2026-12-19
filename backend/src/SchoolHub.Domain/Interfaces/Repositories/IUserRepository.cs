@@ -10,6 +10,12 @@ public interface IUserRepository
     Task<bool> ExistsAsync(Username username, CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(Email email, CancellationToken cancellationToken = default);
 
-    Task<SchoolHubUser?> GetSchoolHubUserAsync(Username username, CancellationToken cancellationToken = default);
-    Task<SchoolHubUser?> GetSchoolHubUserAsync(Email email, CancellationToken cancellationToken = default);
+    Task<SchoolHubUser?> GetSchoolHubUserAsync(
+        Username username,
+        CancellationToken cancellationToken = default
+    );
+    Task<SchoolHubUser?> GetSchoolHubUserAsync(
+        Email email,
+        CancellationToken cancellationToken = default
+    );
 }
