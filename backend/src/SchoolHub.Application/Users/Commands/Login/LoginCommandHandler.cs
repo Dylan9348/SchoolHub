@@ -20,7 +20,10 @@ public sealed class LoginCommandHandler(
     TimeProvider timeProvider
 ) : IRequestHandler<LoginCommand, LoginCommandResult>
 {
-    public async Task<LoginCommandResult> Handle(LoginCommand request, CancellationToken cancellationToken)
+    public async Task<LoginCommandResult> Handle(
+        LoginCommand request,
+        CancellationToken cancellationToken
+    )
     {
         var identity = request.Identity;
 
@@ -60,7 +63,7 @@ public sealed class LoginCommandHandler(
         user.RecordLogin(timeProvider.GetUtcNow().UtcDateTime);
 
         await tokenRepository.AddRefreshTokenAsync(refresh);
-        
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (logger.IsEnabled(LogLevel.Information))

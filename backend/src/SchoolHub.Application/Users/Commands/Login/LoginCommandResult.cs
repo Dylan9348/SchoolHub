@@ -1,4 +1,3 @@
-
 using SchoolHub.Domain.Entities;
 
 namespace SchoolHub.Application.Users.Commands.Login;
