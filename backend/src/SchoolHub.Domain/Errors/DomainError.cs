@@ -22,7 +22,7 @@ public sealed record DomainError(ErrorType Type, string? Field, string Message)
 
     public static DomainError AlreadyTaken(string field) =>
         new(ErrorType.AlreadyTaken, field, $"{field} already taken.");
-    
+
     public static DomainError InvalidCredentials() =>
-        new(ErrorType.InvalidCharacters, null, "Invalid Credentials");
+        new(ErrorType.InvalidCredentials, null, "Invalid Credentials");
 }
