@@ -21,4 +21,14 @@ public class UserRepository(AppDbContext context) : IUserRepository
         Email email,
         CancellationToken cancellationToken = default
     ) => await context.Users.AnyAsync(u => u.Email == email, cancellationToken);
+
+    public async Task<SchoolHubUser?> GetSchoolHubUserAsync(
+        Username username,
+        CancellationToken cancellationToken = default
+    ) => await context.Users.FirstOrDefaultAsync(u => u.Username == username, cancellationToken);
+
+    public async Task<SchoolHubUser?> GetSchoolHubUserAsync(
+        Email email,
+        CancellationToken cancellationToken = default
+    ) => await context.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
 }
