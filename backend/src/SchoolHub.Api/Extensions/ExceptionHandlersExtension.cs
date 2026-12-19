@@ -1,4 +1,3 @@
-
 using SchoolHub.Api.ExceptionHandlers;
 
 namespace SchoolHub.Api.Extensions;

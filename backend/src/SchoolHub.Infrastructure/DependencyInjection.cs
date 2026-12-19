@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SchoolHub.Application.Interfaces;
@@ -15,7 +14,8 @@ public static class DependencyInjection
     private static string GetPostgresEnvVar(string name)
     {
         var varName = "POSTGRES_" + name;
-        return Environment.GetEnvironmentVariable(varName) ?? throw new ArgumentNullException(varName);
+        return Environment.GetEnvironmentVariable(varName)
+            ?? throw new ArgumentNullException(varName);
     }
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
@@ -26,17 +26,18 @@ public static class DependencyInjection
         var database = GetPostgresEnvVar("DATABASE");
         var password = GetPostgresEnvVar("PASSWORD");
 
-        services.AddDbContext<AppDbContext>(
-            options =>
-            {
-                options.UseNpgsql($"Host={host};Port={port};Username={username};Database={database};password={password}", 
-                npgsql =>
-                {
-                    npgsql.MigrationsAssembly(AssemblyReference.Assembly.FullName);
-                })
+        services.AddDbContext<AppDbContext>(options =>
+        {
+            options
+                .UseNpgsql(
+                    $"Host={host};Port={port};Username={username};Database={database};password={password}",
+                    npgsql =>
+                    {
+                        npgsql.MigrationsAssembly(AssemblyReference.Assembly.FullName);
+                    }
+                )
                 .UseSnakeCaseNamingConvention();
-            }
-        );
+        });
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 

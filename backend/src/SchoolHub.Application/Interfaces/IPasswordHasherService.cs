@@ -1,4 +1,3 @@
-
 using SchoolHub.Domain.ValueObjects;
 
 namespace SchoolHub.Application.Interfaces;

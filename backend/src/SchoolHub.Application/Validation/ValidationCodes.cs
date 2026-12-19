@@ -1,4 +1,3 @@
-
 namespace SchoolHub.Application.Validation;
 
 public static class ValidationCodes

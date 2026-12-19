@@ -1,4 +1,3 @@
-
 using AwesomeAssertions;
 using AwesomeAssertions.Execution;
 using Microsoft.AspNetCore.Http;
@@ -29,7 +28,7 @@ public class DomainExceptionHandlerTests
         // Arrange
         var httpContext = new DefaultHttpContext();
         var exception = new DomainException(DomainError.TooShort("Username", 10));
-    
+
         // Act
         var result = await _sut.TryHandleAsync(httpContext, exception, CancellationToken.None);
 

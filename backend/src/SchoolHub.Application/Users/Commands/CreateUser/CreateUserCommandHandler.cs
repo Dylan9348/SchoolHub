@@ -1,4 +1,3 @@
-
 using MediatR;
 using SchoolHub.Application.Interfaces;
 using SchoolHub.Domain.Entities;

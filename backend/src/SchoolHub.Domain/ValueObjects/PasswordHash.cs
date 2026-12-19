@@ -1,4 +1,3 @@
-
 using SchoolHub.Domain.Errors;
 using SchoolHub.Domain.Exceptions;
 
@@ -13,12 +12,8 @@ public sealed record PasswordHash
     public static PasswordHash Create(string? hash)
     {
         if (string.IsNullOrWhiteSpace(hash))
-            throw new BusinessRuleValidationException(
-                DomainError.Required(
-                    nameof(PasswordHash)
-                )
-            );
-        
+            throw new BusinessRuleValidationException(DomainError.Required(nameof(PasswordHash)));
+
         return new PasswordHash(hash.Trim());
     }
 }

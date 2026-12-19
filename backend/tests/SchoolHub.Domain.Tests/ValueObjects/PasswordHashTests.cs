@@ -1,8 +1,7 @@
-
-using SchoolHub.Domain.ValueObjects;
-using SchoolHub.Domain.Errors;
 using AwesomeAssertions;
+using SchoolHub.Domain.Errors;
 using SchoolHub.Domain.Exceptions;
+using SchoolHub.Domain.ValueObjects;
 
 namespace SchoolHub.Domain.Tests.ValueObjects;
 
@@ -20,7 +19,8 @@ public class PasswordHashTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.Required);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.Required);
     }
 
     [Theory]

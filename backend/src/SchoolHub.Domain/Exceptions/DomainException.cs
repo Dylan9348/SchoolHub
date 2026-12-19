@@ -1,4 +1,3 @@
-
 using SchoolHub.Domain.Errors;
 
 namespace SchoolHub.Domain.Exceptions;

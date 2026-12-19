@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using SchoolHub.Api.Extensions;
 using SchoolHub.Application;
@@ -14,7 +13,6 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 builder.Services.AddControllers();
 
-
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -24,7 +22,7 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    
+
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();

@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,10 +8,18 @@ public sealed class GlobalExceptionHandler(
     ILogger<GlobalExceptionHandler> logger
 ) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken
+    )
     {
         if (logger.IsEnabled(LogLevel.Error))
-            logger.LogError(exception, "An unexpected error ocurred: {ExceptionMessage}", exception.Message);
+            logger.LogError(
+                exception,
+                "An unexpected error ocurred: {ExceptionMessage}",
+                exception.Message
+            );
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
@@ -30,7 +37,7 @@ public sealed class GlobalExceptionHandler(
             {
                 ProblemDetails = problemDetails,
                 HttpContext = httpContext,
-                Exception = exception
+                Exception = exception,
             }
         );
     }

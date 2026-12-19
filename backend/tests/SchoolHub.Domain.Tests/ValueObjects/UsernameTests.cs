@@ -1,9 +1,8 @@
-
-using SchoolHub.Domain.ValueObjects;
-using SchoolHub.Domain.Errors;
 using AwesomeAssertions;
 using AwesomeAssertions.Execution;
+using SchoolHub.Domain.Errors;
 using SchoolHub.Domain.Exceptions;
+using SchoolHub.Domain.ValueObjects;
 
 namespace SchoolHub.Domain.Tests.ValueObjects;
 
@@ -34,7 +33,8 @@ public class UsernameTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.TooShort);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.TooShort);
     }
 
     [Fact]
@@ -62,7 +62,8 @@ public class UsernameTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.TooLong);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.TooLong);
     }
 
     [Theory]
@@ -76,8 +77,9 @@ public class UsernameTests
 
         // Assert
         act.Should()
-            .Throw<BusinessRuleValidationException>() 
-            .Which.Error.Type.Should().Be(ErrorType.Required);
+            .Throw<BusinessRuleValidationException>()
+            .Which.Error.Type.Should()
+            .Be(ErrorType.Required);
     }
 
     [Theory]
@@ -95,7 +97,8 @@ public class UsernameTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidCharacters);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidCharacters);
     }
 
     [Theory]

@@ -1,4 +1,3 @@
-
 namespace SchoolHub.Domain.Errors;
 
 public enum ErrorType
@@ -8,5 +7,5 @@ public enum ErrorType
     InvalidFormat,
     InvalidCharacters,
     Required,
-    AlreadyTaken
+    AlreadyTaken,
 }

@@ -1,4 +1,3 @@
-
 using SchoolHub.Domain.Common;
 using SchoolHub.Domain.ValueObjects;
 
@@ -46,5 +45,5 @@ public class SchoolHubUser : BaseEntity
         Email = email;
     }
 
-    public void RecordLogin(DateTime utcNow) => LastLoginAt = utcNow; 
+    public void RecordLogin(DateTime utcNow) => LastLoginAt = utcNow;
 }

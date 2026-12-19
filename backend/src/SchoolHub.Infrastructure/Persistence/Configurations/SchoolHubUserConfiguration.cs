@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SchoolHub.Domain.Entities;
@@ -12,30 +11,22 @@ public sealed class SchoolHubUserConfiguration : IEntityTypeConfiguration<School
     {
         builder.ToTable("users", schema: Schemas.Auth);
 
-        builder.Property(u => u.Username)
-            .HasConversion(
-                u => u.Value,
-                u => Username.Create(u)
-            )
+        builder
+            .Property(u => u.Username)
+            .HasConversion(u => u.Value, u => Username.Create(u))
             .HasMaxLength(Username.MaxLength);
-        
-        builder.HasIndex(u => u.Username)
-            .IsUnique();
-        
-        builder.Property(u => u.Email)
-            .HasConversion(
-                e => e.Value,
-                e => Email.Create(e)
-            )
+
+        builder.HasIndex(u => u.Username).IsUnique();
+
+        builder
+            .Property(u => u.Email)
+            .HasConversion(e => e.Value, e => Email.Create(e))
             .HasMaxLength(Email.MaxLength);
-        
-        builder.HasIndex(u => u.Email)
-            .IsUnique();
-        
-        builder.Property(u => u.PasswordHash)
-            .HasConversion(
-                p => p.Value,
-                p => PasswordHash.Create(p)
-            );
+
+        builder.HasIndex(u => u.Email).IsUnique();
+
+        builder
+            .Property(u => u.PasswordHash)
+            .HasConversion(p => p.Value, p => PasswordHash.Create(p));
     }
 }

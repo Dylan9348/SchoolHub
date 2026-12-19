@@ -18,15 +18,12 @@ public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCom
             .Must(u => u == u.Trim())
             .WithErrorCode(ValidationCodes.NoTrimmed)
             .WithMessage(ValidationMessages.Trimmed)
-
             .MaximumLength(Username.MaxLength)
             .WithErrorCode(ValidationCodes.TooLong)
             .WithMessage(ValidationMessages.MaxLength)
-
             .MinimumLength(Username.MinLength)
             .WithErrorCode(ValidationCodes.TooShort)
             .WithMessage(ValidationMessages.MinLength)
-
             .Matches(@"^[a-zA-Z0-9_]+\z")
             .WithErrorCode(ValidationCodes.InvalidCharacters)
             .WithMessage(ValidationMessages.InvalidCharactersMessageLettersNumbersAndUnderscores)
@@ -41,23 +38,18 @@ public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCom
             .Must(p => p == p.Trim())
             .WithErrorCode(ValidationCodes.NoTrimmed)
             .WithMessage(ValidationMessages.Trimmed)
-
             .MaximumLength(PasswordPolicy.MaxLength)
             .WithErrorCode(ValidationCodes.TooLong)
             .WithMessage(ValidationMessages.MaxLength)
-
             .MinimumLength(PasswordPolicy.MinLength)
             .WithErrorCode(ValidationCodes.TooShort)
             .WithMessage(ValidationMessages.MinLength)
-
             .Must(PasswordPolicy.HasUppercase)
             .WithErrorCode(ValidationCodes.MissingUppercase)
             .WithMessage(ValidationMessages.MissingUppercaseMessage)
-
             .Must(PasswordPolicy.HasLowercase)
             .WithErrorCode(ValidationCodes.MissingLowercase)
             .WithMessage(ValidationMessages.MissingLowercaseMessage)
-
             .Must(PasswordPolicy.HasDigit)
             .WithErrorCode(ValidationCodes.MissingDigit)
             .WithMessage(ValidationMessages.MissingDigitMessage)
@@ -67,7 +59,6 @@ public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCom
             .NotEmpty()
             .WithErrorCode(ValidationCodes.Required)
             .WithMessage(ValidationMessages.Required)
-
             .EmailAddress()
             .WithErrorCode(ValidationCodes.InvalidFormat)
             .WithMessage(ValidationMessages.EmailFormat);

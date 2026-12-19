@@ -1,4 +1,3 @@
-
 using AwesomeAssertions;
 using SchoolHub.Infrastructure.Services;
 

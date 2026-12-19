@@ -1,4 +1,3 @@
-
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using SchoolHub.Application.Users.Commands.CreateUser;
@@ -7,9 +6,7 @@ namespace SchoolHub.Api.Controllers;
 
 [ApiController]
 [Route("auth")]
-public class AuthController(
-    ISender sender
-) : Controller
+public class AuthController(ISender sender) : Controller
 {
     /// <summary>
     /// Creates a new user account.
@@ -21,7 +18,10 @@ public class AuthController(
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Register([FromBody] CreateUserCommand request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Register(
+        [FromBody] CreateUserCommand request,
+        CancellationToken cancellationToken
+    )
     {
         await sender.Send(request, cancellationToken);
 

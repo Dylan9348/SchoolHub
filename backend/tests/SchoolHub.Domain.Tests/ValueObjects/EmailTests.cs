@@ -1,8 +1,8 @@
-using SchoolHub.Domain.ValueObjects;
-using SchoolHub.Domain.Errors;
 using AwesomeAssertions;
 using AwesomeAssertions.Execution;
+using SchoolHub.Domain.Errors;
 using SchoolHub.Domain.Exceptions;
+using SchoolHub.Domain.ValueObjects;
 
 namespace SchoolHub.Domain.Tests.ValueObjects;
 
@@ -13,10 +13,14 @@ public class EmailTests
     {
         // Arrange
         // 64 + 1 + 63 + 1 + 63 + 1 + 61 = 254 (Email.MaxLength)
-        var maximum = new string('a', Email.LocalPartMaxLength)
-                      + "@" + new string('b', 63)
-                      + "." + new string('b', 63)
-                      + "." + new string('b', 61);
+        var maximum =
+            new string('a', Email.LocalPartMaxLength)
+            + "@"
+            + new string('b', 63)
+            + "."
+            + new string('b', 63)
+            + "."
+            + new string('b', 61);
 
         // Act
         var email = Email.Create(maximum);
@@ -30,18 +34,20 @@ public class EmailTests
     {
         // Arrange
         // Same as the maximum, but the last label has one extra character (255 total)
-        var tooLong = new string('a', Email.LocalPartMaxLength)
-                      + "@" + new string('b', 63)
-                      + "." + new string('b', 63)
-                      + "." + new string('b', 62);
+        var tooLong =
+            new string('a', Email.LocalPartMaxLength)
+            + "@"
+            + new string('b', 63)
+            + "."
+            + new string('b', 63)
+            + "."
+            + new string('b', 62);
 
         // Act
         var act = () => Email.Create(tooLong);
 
         // Assert
-        var error = act.Should()
-            .Throw<BusinessRuleValidationException>()
-            .Which.Error;
+        var error = act.Should().Throw<BusinessRuleValidationException>().Which.Error;
 
         using var scope = new AssertionScope();
         error.Type.Should().Be(ErrorType.TooLong);
@@ -71,9 +77,7 @@ public class EmailTests
         var act = () => Email.Create(tooLong);
 
         // Assert
-        var error = act.Should()
-            .Throw<BusinessRuleValidationException>()
-            .Which.Error;
+        var error = act.Should().Throw<BusinessRuleValidationException>().Which.Error;
 
         using var scope = new AssertionScope();
         error.Type.Should().Be(ErrorType.TooLong);
@@ -92,7 +96,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.Required);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.Required);
     }
 
     [Theory]
@@ -107,7 +112,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Theory]
@@ -123,7 +129,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Theory]
@@ -138,7 +145,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Theory]
@@ -154,7 +162,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Theory]
@@ -170,7 +179,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Theory]
@@ -185,7 +195,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Fact]
@@ -200,7 +211,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Fact]
@@ -215,7 +227,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Theory]
@@ -231,7 +244,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Fact]
@@ -246,7 +260,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     // Valid according to the RFC, but intentionally unsupported by this ValueObject
@@ -263,7 +278,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Theory]
@@ -279,7 +295,8 @@ public class EmailTests
         // Assert
         act.Should()
             .Throw<BusinessRuleValidationException>()
-            .Which.Error.Type.Should().Be(ErrorType.InvalidFormat);
+            .Which.Error.Type.Should()
+            .Be(ErrorType.InvalidFormat);
     }
 
     [Theory]

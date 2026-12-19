@@ -1,4 +1,3 @@
-
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using SchoolHub.Domain.Entities;
@@ -20,7 +19,7 @@ public class UserRepositoryTests : IClassFixture<DatabaseFixture>
         _fixture = fixture;
 
         _context = _fixture.CreateContext();
-        
+
         _sut = new(_context);
     }
 
@@ -43,7 +42,7 @@ public class UserRepositoryTests : IClassFixture<DatabaseFixture>
 
         // Act
         _sut.Add(user);
-        
+
         await _context.SaveChangesAsync();
 
         // Assert

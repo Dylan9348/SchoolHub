@@ -1,4 +1,3 @@
-
 using AwesomeAssertions;
 using AwesomeAssertions.Execution;
 using Moq;
@@ -22,19 +21,11 @@ public class CreateUserCommandHandlerTests
 
     public CreateUserCommandHandlerTests()
     {
-        _sut = new (
-            _passwordHasherMock.Object,
-            _userRepositoryMock.Object,
-            _unitOfWorkMock.Object
-        );
+        _sut = new(_passwordHasherMock.Object, _userRepositoryMock.Object, _unitOfWorkMock.Object);
 
-        _userRepositoryMock
-            .Setup(x => x.ExistsAsync(It.IsAny<Email>()))
-            .ReturnsAsync(false);
-        
-        _userRepositoryMock
-            .Setup(x => x.ExistsAsync(It.IsAny<Username>()))
-            .ReturnsAsync(false);
+        _userRepositoryMock.Setup(x => x.ExistsAsync(It.IsAny<Email>())).ReturnsAsync(false);
+
+        _userRepositoryMock.Setup(x => x.ExistsAsync(It.IsAny<Username>())).ReturnsAsync(false);
     }
 
     [Fact]
@@ -65,87 +56,78 @@ public class CreateUserCommandHandlerTests
             user.PasswordHash.Value.Should().Be(passwordHashed);
         }
 
-        _passwordHasherMock.Verify(
-            x => x.Hash(password),
-            Times.Once
-        );
+        _passwordHasherMock.Verify(x => x.Hash(password), Times.Once);
 
-        _userRepositoryMock.Verify(
-            x => x.Add(It.IsAny<SchoolHubUser>()),
-            Times.Once
-        );
+        _userRepositoryMock.Verify(x => x.Add(It.IsAny<SchoolHubUser>()), Times.Once);
 
-        _unitOfWorkMock.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Once
-        );
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
     public async Task Handle_WithUsernameTaken_ShouldThrowAlreadyTaken()
     {
         // Arrange
-        _userRepositoryMock
-            .Setup(x => x.ExistsAsync(It.IsAny<Username>()))
-            .ReturnsAsync(true);
+        _userRepositoryMock.Setup(x => x.ExistsAsync(It.IsAny<Username>())).ReturnsAsync(true);
 
-        var command = new CreateUserCommand("ThisIsAnUsername", "ThisIsAPassword00", "this@is-an.email");
+        var command = new CreateUserCommand(
+            "ThisIsAnUsername",
+            "ThisIsAPassword00",
+            "this@is-an.email"
+        );
 
         // Act
         var act = async () => await _sut.Handle(command);
 
         // Assert
-        var assertion = await act.Should()
-            .ThrowAsync<BusinessRuleValidationException>();
-        
+        var assertion = await act.Should().ThrowAsync<BusinessRuleValidationException>();
+
         var error = assertion.Which.Error;
         error.Type.Should().Be(ErrorType.AlreadyTaken);
         error.Field.Should().Be(nameof(Username));
 
-        _unitOfWorkMock.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Never
-        );
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
     public async Task Handle_WithEmailTaken_ShouldThrowAlreadyTaken()
     {
         // Arrange
-        _userRepositoryMock
-            .Setup(x => x.ExistsAsync(It.IsAny<Email>()))
-            .ReturnsAsync(true);
+        _userRepositoryMock.Setup(x => x.ExistsAsync(It.IsAny<Email>())).ReturnsAsync(true);
 
-        var command = new CreateUserCommand("ThisIsAnUsername", "ThisIsAPassword00", "this@is-an.email");
+        var command = new CreateUserCommand(
+            "ThisIsAnUsername",
+            "ThisIsAPassword00",
+            "this@is-an.email"
+        );
 
         // Act
         var act = async () => await _sut.Handle(command);
 
         // Assert
-        var assertion = await act.Should()
-            .ThrowAsync<BusinessRuleValidationException>();
-        
+        var assertion = await act.Should().ThrowAsync<BusinessRuleValidationException>();
+
         var error = assertion.Which.Error;
         error.Type.Should().Be(ErrorType.AlreadyTaken);
         error.Field.Should().Be(nameof(Email));
 
-        _unitOfWorkMock.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Never
-        );
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Theory]
     [InlineData("AshleyR67", "Im Bored 11", "ashley@@gmail.com")]
     [InlineData("Trixie", "Lulamoon2", "trixie@ppp")]
     [InlineData("", "gawda!2A", "aowionvcq@wavfawd.fgej")]
-    public async Task Handle_WithInvalidData_ShouldNotPersist(string username, string password, string email)
+    public async Task Handle_WithInvalidData_ShouldNotPersist(
+        string username,
+        string password,
+        string email
+    )
     {
         // Arrange
         _passwordHasherMock
             .Setup(x => x.Hash(It.IsAny<string>()))
             .Returns(PasswordHash.Create("Ashley I love you"));
-        
+
         var command = new CreateUserCommand(username, password, email);
 
         // Act
@@ -154,9 +136,6 @@ public class CreateUserCommandHandlerTests
         // Assert
         await act.Should().ThrowAsync<BusinessRuleValidationException>();
 
-        _unitOfWorkMock.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Never
-        );
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 }

@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using SchoolHub.Domain.Common;
 using SchoolHub.Domain.Entities;
