@@ -3,7 +3,7 @@ namespace SchoolHub.Domain.Errors;
 /// <summary>
 /// Represents a broken domain rule. Its message is sent to the API clients
 /// </summary>
-public sealed record DomainError(ErrorType Type, string Field, string Message)
+public sealed record DomainError(ErrorType Type, string? Field, string Message)
 {
     public static DomainError Required(string field) =>
         new(ErrorType.Required, field, $"{field} is required");
@@ -22,4 +22,7 @@ public sealed record DomainError(ErrorType Type, string Field, string Message)
 
     public static DomainError AlreadyTaken(string field) =>
         new(ErrorType.AlreadyTaken, field, $"{field} already taken.");
+    
+    public static DomainError InvalidCredentials() =>
+        new(ErrorType.InvalidCharacters, null, "Invalid Credentials");
 }

@@ -8,4 +8,5 @@ public enum ErrorType
     InvalidCharacters,
     Required,
     AlreadyTaken,
+    InvalidCredentials
 }
