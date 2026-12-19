@@ -16,5 +16,12 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
             .HasForeignKey(x => x.UserId)
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder
+            .Property(x => x.TokenHash)
+            .IsRequired()
+            .HasMaxLength(64);
+
+        builder.HasIndex(x => x.TokenHash).IsUnique();
     }
 }
