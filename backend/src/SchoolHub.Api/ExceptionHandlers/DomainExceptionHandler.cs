@@ -26,6 +26,7 @@ public sealed class DomainExceptionHandler(IProblemDetailsService problemDetails
             or ErrorType.InvalidCharacters
             or ErrorType.Required => StatusCodes.Status400BadRequest,
             ErrorType.AlreadyTaken => StatusCodes.Status409Conflict,
+            ErrorType.InvalidCredentials => StatusCodes.Status401Unauthorized,
             _ => StatusCodes.Status500InternalServerError,
         };
 
