@@ -11,6 +11,8 @@ public class SchoolHubUser : BaseEntity
 
     public DateTime? LastLoginAt { get; private set; }
 
+    public ICollection<RefreshToken> RefreshTokens { get; private init; } = []; 
+
     private SchoolHubUser() { }
 
     public SchoolHubUser(Username username, PasswordHash passwordHash, Email email)
