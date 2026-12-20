@@ -58,17 +58,17 @@ public sealed class LoginCommandHandler(
             throw new DomainException(DomainError.InvalidCredentials());
 
         var jwt = tokenService.GenerateJwt(user);
-        var refresh = tokenService.GenerateRefreshToken(user);
+        var (refreshTokenEntity, token) = tokenService.GenerateRefreshToken(user);
 
         user.RecordLogin(timeProvider.GetUtcNow().UtcDateTime);
 
-        await tokenRepository.AddRefreshTokenAsync(refresh);
+        await tokenRepository.AddRefreshTokenAsync(refreshTokenEntity);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (logger.IsEnabled(LogLevel.Information))
             logger.LogInformation("{Username} has logged in.", user.Username);
 
-        return new LoginCommandResult(jwt, refresh);
+        return new LoginCommandResult(jwt, token);
     }
 }
