@@ -45,6 +45,10 @@ public static class DependencyInjection
 
         services.AddScoped<IUserRepository, UserRepository>();
 
+        services.AddScoped<ITokenService, TokenService>();
+
+        services.AddScoped<ITokenRepository, TokenRepository>();
+
         return services;
     }
 }
