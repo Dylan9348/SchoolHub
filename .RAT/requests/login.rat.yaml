@@ -1,0 +1,10 @@
+name: login
+method: POST
+base_url: http://localhost:8000
+endpoint: /auth/login
+description: Get Jwt
+body_base:
+  identity: STRING
+  password: STRING
+headers_required: []
+query_params: []
