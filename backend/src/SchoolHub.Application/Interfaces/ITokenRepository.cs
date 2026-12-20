@@ -4,6 +4,6 @@ namespace SchoolHub.Application.Interfaces;
 
 public interface ITokenRepository
 {
-    Task AddRefreshTokenAsync(RefreshToken refreshToken);
+    void AddRefreshToken(RefreshToken refreshToken);
     Task<RefreshToken> GetRefreshTokenAsync(Guid id);
 }

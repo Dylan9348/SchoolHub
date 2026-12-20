@@ -62,7 +62,7 @@ public sealed class LoginCommandHandler(
 
         user.RecordLogin(timeProvider.GetUtcNow().UtcDateTime);
 
-        await tokenRepository.AddRefreshTokenAsync(refreshTokenEntity);
+        tokenRepository.AddRefreshToken(refreshTokenEntity);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
