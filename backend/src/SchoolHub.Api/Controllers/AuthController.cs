@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using SchoolHub.Application.Users.Commands.CreateUser;
+using SchoolHub.Application.Users.Commands.Login;
+using SchoolHub.Domain.Policies;
 
 namespace SchoolHub.Api.Controllers;
 
@@ -26,5 +28,28 @@ public class AuthController(ISender sender) : Controller
         await sender.Send(request, cancellationToken);
 
         return Created();
+    }
+
+    /// <summary>
+    /// Gets the access token and refresh token.
+    /// </summary>
+    [HttpPost("login")]
+    public async Task<IActionResult> Login(
+        [FromBody] LoginCommand request,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await sender.Send(request, cancellationToken);
+    
+        Response.Cookies.Append("refresh_token", result.RefreshToken, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Path = "/auth/refresh",
+            Expires = DateTimeOffset.UtcNow + RefreshTokenPolicy.LifeTime
+        });
+
+        return Ok(new { result.Jwt });
     }
 }
