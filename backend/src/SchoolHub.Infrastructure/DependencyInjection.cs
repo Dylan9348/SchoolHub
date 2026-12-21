@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SchoolHub.Application.Interfaces;
 using SchoolHub.Domain.Interfaces;
 using SchoolHub.Domain.Interfaces.Repositories;
+using SchoolHub.Infrastructure.Options;
 using SchoolHub.Infrastructure.Persistence;
 using SchoolHub.Infrastructure.Persistence.Repositories;
 using SchoolHub.Infrastructure.Services;
@@ -48,6 +49,11 @@ public static class DependencyInjection
         services.AddScoped<ITokenService, TokenService>();
 
         services.AddScoped<ITokenRepository, TokenRepository>();
+
+        services.AddOptions<JwtOptions>()
+            .BindConfiguration(JwtOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart(); 
 
         return services;
     }
