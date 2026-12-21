@@ -29,11 +29,11 @@ services:
     ports:
       - "8000:8080"
     environment:
-      - POSTGRES_PORT=${POSTGRES_PORT}
-      - POSTGRES_HOST=${POSTGRES_HOST}
-      - POSTGRES_USERNAME=${POSTGRES_USERNAME}
-      - POSTGRES_DATABASE=${POSTGRES_DATABASE}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - Postgres__Port=${POSTGRES_PORT}
+      - Postgres__Host=${POSTGRES_HOST}
+      - Postgres__Username=${POSTGRES_USERNAME}
+      - Postgres__Database=${POSTGRES_DATABASE}
+      - Postgres__Password=${POSTGRES_PASSWORD}
 
       - Jwt__Secret=${JWT_SECRET}
       - Jwt__Issuer=${JWT_ISSUER}

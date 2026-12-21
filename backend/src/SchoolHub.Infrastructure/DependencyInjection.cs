@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SchoolHub.Application.Interfaces;
 using SchoolHub.Domain.Interfaces;
@@ -12,26 +13,21 @@ namespace SchoolHub.Infrastructure;
 
 public static class DependencyInjection
 {
-    private static string GetPostgresEnvVar(string name)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        var varName = "POSTGRES_" + name;
-        return Environment.GetEnvironmentVariable(varName)
-            ?? throw new ArgumentNullException(varName);
-    }
+        services.AddOptions<PostgresOptions>()
+            .BindConfiguration(PostgresOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
-    {
-        var host = GetPostgresEnvVar("HOST");
-        var port = GetPostgresEnvVar("PORT");
-        var username = GetPostgresEnvVar("USERNAME");
-        var database = GetPostgresEnvVar("DATABASE");
-        var password = GetPostgresEnvVar("PASSWORD");
+        var postgres = configuration.GetSection(PostgresOptions.SectionName).Get<PostgresOptions>()
+            ?? throw new InvalidOperationException("Missing postgres configuration section.");
 
         services.AddDbContext<AppDbContext>(options =>
         {
             options
                 .UseNpgsql(
-                    $"Host={host};Port={port};Username={username};Database={database};password={password}",
+                    $"Host={postgres.Host};Port={postgres.Port};Username={postgres.Username};Database={postgres.Database};password={postgres.Password}",
                     npgsql =>
                     {
                         npgsql.MigrationsAssembly(AssemblyReference.Assembly.FullName);

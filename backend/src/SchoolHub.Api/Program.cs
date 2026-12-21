@@ -10,7 +10,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandlers();
 
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure();
+builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers();
 
 builder.Services.AddJwtAuthentication(builder.Configuration);
