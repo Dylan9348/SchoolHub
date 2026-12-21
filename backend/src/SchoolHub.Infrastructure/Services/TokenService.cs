@@ -1,27 +1,22 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using SchoolHub.Application.Interfaces;
 using SchoolHub.Domain.Entities;
 using SchoolHub.Domain.Policies;
+using SchoolHub.Infrastructure.Options;
 
 namespace SchoolHub.Infrastructure.Services;
 
-public class TokenService(TimeProvider timeProvider) : ITokenService
+public class TokenService(TimeProvider timeProvider, IOptions<JwtOptions> jwtOptions) : ITokenService
 {
-    private static string GetEnvVar(string name)
-        => Environment.GetEnvironmentVariable(name)
-            ?? throw new InvalidOperationException(name);
+    private readonly JwtOptions _jwt = jwtOptions.Value;
 
     public string GenerateJwt(SchoolHubUser user)
     {
-        var audience = GetEnvVar("JWT_AUDIENCE");
-        var issuer = GetEnvVar("JWT_ISSUER");
-        var minutes = int.Parse(GetEnvVar("JWT_EXPIRATION_MINUTES"));
-        var secret = GetEnvVar("JWT_SECRET");
-
         var claims = new Claim[]
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
@@ -30,14 +25,14 @@ public class TokenService(TimeProvider timeProvider) : ITokenService
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Secret));
 
         var descriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Audience = audience,
-            Issuer = issuer,
-            Expires = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(minutes),
+            Audience = _jwt.Audience,
+            Issuer = _jwt.Issuer,
+            Expires = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(_jwt.ExpirationMinutes),
             SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
         };
 
