@@ -2,17 +2,17 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using SchoolHub.Infrastructure.Options;
 
 namespace SchoolHub.Api.Extensions;
 
 public static class JwtExtension
 {
-    private static string GetEnvVar(string name)
-        => Environment.GetEnvironmentVariable(name)
-            ?? throw new InvalidOperationException(name);
-
-    public static IServiceCollection AddJwtAuthentication(this IServiceCollection services)
+    public static IServiceCollection AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
     {
+        var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+            ?? throw new InvalidOperationException("Missing Jwt configuration section.");
+
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
@@ -22,10 +22,10 @@ public static class JwtExtension
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = GetEnvVar("JWT_ISSUER"),
-                    ValidAudience = GetEnvVar("JWT_AUDIENCE"),
+                    ValidIssuer = jwt.Issuer,
+                    ValidAudience = jwt.Audience,
                     IssuerSigningKey = new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(GetEnvVar("JWT_SECRET"))
+                        Encoding.UTF8.GetBytes(jwt.Secret)
                     )
                 };
             });
