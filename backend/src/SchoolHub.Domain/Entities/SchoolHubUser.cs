@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using SchoolHub.Domain.Common;
 using SchoolHub.Domain.ValueObjects;
 
@@ -11,7 +12,10 @@ public class SchoolHubUser : BaseEntity
 
     public DateTime? LastLoginAt { get; private set; }
 
-    public ICollection<RefreshToken> RefreshTokens { get; private init; } = []; 
+    public ICollection<RefreshToken> RefreshTokens { get; private init; } = [];
+
+    public short FailedLoginAttempts { get; private set; }
+    public DateTimeOffset? LockoutEnd { get; private set; }
 
     private SchoolHubUser() { }
 
@@ -48,4 +52,23 @@ public class SchoolHubUser : BaseEntity
     }
 
     public void RecordLogin(DateTime utcNow) => LastLoginAt = utcNow;
+
+    public bool IsLockedout(DateTimeOffset now) => LockoutEnd > now;
+
+    public void RecordFailedLogin(DateTimeOffset now)
+    {
+        FailedLoginAttempts++;
+
+        if (FailedLoginAttempts >= 15)
+        {
+            LockoutEnd = now.AddMinutes(5);
+            FailedLoginAttempts = 0;
+        }
+    }
+
+    public void ResetFailedLogins()
+    {
+        FailedLoginAttempts = 0;
+        LockoutEnd = null;
+    }
 }
