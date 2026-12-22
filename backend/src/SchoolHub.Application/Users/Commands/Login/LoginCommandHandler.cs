@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using SchoolHub.Application.Interfaces;
+using SchoolHub.Application.Security;
 using SchoolHub.Domain.Entities;
 using SchoolHub.Domain.Errors;
 using SchoolHub.Domain.Exceptions;
@@ -17,7 +18,8 @@ public sealed class LoginCommandHandler(
     ITokenService tokenService,
     ITokenRepository tokenRepository,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider
+    TimeProvider timeProvider,
+    DummyPasswordHash dummyHash
 ) : IRequestHandler<LoginCommand, LoginCommandResult>
 {
     public async Task<LoginCommandResult> Handle(
@@ -49,13 +51,21 @@ public sealed class LoginCommandHandler(
             throw new DomainException(DomainError.InvalidCredentials());
         }
 
-        if (user is null)
-            throw new DomainException(DomainError.InvalidCredentials());
+        var hash = user?.PasswordHash ?? dummyHash.Value;
 
-        var correctPassword = passwordHasherService.Verify(request.Password, user.PasswordHash);
+        var correctPassword = passwordHasherService.Verify(request.Password, hash);
+
+        if (user is null || user.IsLockedout(timeProvider.GetUtcNow()))
+            throw new DomainException(DomainError.InvalidCredentials());
 
         if (!correctPassword)
+        {
+            user.RecordFailedLogin(timeProvider.GetUtcNow());
+            await unitOfWork.SaveChangesAsync(cancellationToken);
             throw new DomainException(DomainError.InvalidCredentials());
+        }
+
+        user.ResetFailedLogins();
 
         var jwt = tokenService.GenerateJwt(user);
         var (refreshTokenEntity, token) = tokenService.GenerateRefreshToken(user);
