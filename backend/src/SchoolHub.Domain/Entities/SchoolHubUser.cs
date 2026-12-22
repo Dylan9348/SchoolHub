@@ -59,7 +59,7 @@ public class SchoolHubUser : BaseEntity
     {
         FailedLoginAttempts++;
 
-        if (FailedLoginAttempts >= 15)
+        if (FailedLoginAttempts >= 10)
         {
             LockoutEnd = now.AddMinutes(5);
             FailedLoginAttempts = 0;
