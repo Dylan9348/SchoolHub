@@ -38,7 +38,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-        services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+        services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
 
         services.AddScoped<IUserRepository, UserRepository>();
 
