@@ -4,6 +4,7 @@ using Microsoft.Extensions.Time.Testing;
 using SchoolHub.Domain.Entities;
 using SchoolHub.Domain.Policies;
 using SchoolHub.Domain.ValueObjects;
+using SchoolHub.Infrastructure.Options;
 using SchoolHub.Infrastructure.Services;
 
 namespace SchoolHub.Infrastructure.Tests.Services;
@@ -17,7 +18,18 @@ public sealed class TokenServiceTests
 
     public TokenServiceTests()
     {
-        _sut = new(_timeProvider);
+        _sut = new(
+            _timeProvider,
+            Microsoft.Extensions.Options.Options.Create(
+                new JwtOptions
+                {
+                    Secret = "test-secret-key-with-at-least-32-characters",
+                    Issuer = "test-issuer",
+                    Audience = "test-audience",
+                    ExpirationMinutes = 60,
+                }
+            )
+        );
     }
 
     private static SchoolHubUser CreateUser() =>

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using SchoolHub.Application.Interfaces;
+using SchoolHub.Application.Security;
 using SchoolHub.Application.Users.Commands.Login;
 using SchoolHub.Domain.Entities;
 using SchoolHub.Domain.Errors;
@@ -25,10 +26,15 @@ public class LoginCommandHandlerTests
     private readonly Mock<ITokenRepository> _tokenRepositoryMock = new();
     private readonly Mock<ILogger<LoginCommandHandler>> _loggerMock = new();
     private readonly FakeTimeProvider _timeProvider = new(Now);
+    private readonly DummyPasswordHash _dummyPasswordHash;
     private readonly LoginCommandHandler _sut;
 
     public LoginCommandHandlerTests()
     {
+        _passwordHasherMock
+            .Setup(x => x.Hash(It.IsAny<string>()))
+            .Returns(PasswordHash.Create("HASHHHHHHHHH"));
+        _dummyPasswordHash = new DummyPasswordHash(_passwordHasherMock.Object);
         _sut = new(
             _loggerMock.Object,
             _userRepositoryMock.Object,
@@ -36,7 +42,8 @@ public class LoginCommandHandlerTests
             _tokenServiceMock.Object,
             _tokenRepositoryMock.Object,
             _unitOfWorkMock.Object,
-            _timeProvider
+            _timeProvider,
+            _dummyPasswordHash
         );
     }
 
@@ -203,8 +210,8 @@ public class LoginCommandHandlerTests
         }
 
         _passwordHasherMock.Verify(
-            x => x.Verify(It.IsAny<string>(), It.IsAny<PasswordHash>()),
-            Times.Never
+            x => x.Verify(It.IsAny<string>(), _dummyPasswordHash.Value),
+            Times.Once
         );
         _tokenServiceMock.Verify(x => x.GenerateJwt(It.IsAny<SchoolHubUser>()), Times.Never);
         _tokenServiceMock.Verify(
@@ -251,7 +258,7 @@ public class LoginCommandHandlerTests
             Times.Never
         );
         _tokenRepositoryMock.Verify(x => x.AddRefreshToken(It.IsAny<RefreshToken>()), Times.Never);
-        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
