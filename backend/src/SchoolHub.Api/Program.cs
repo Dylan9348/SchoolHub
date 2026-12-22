@@ -7,14 +7,18 @@ using SchoolHub.Infrastructure.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
+
 builder.Services.AddExceptionHandlers();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
 builder.Services.AddControllers();
 
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAuthorization();
+
+builder.Services.AddApiRateLimiting();
 
 builder.Services.AddOpenApi();
 
@@ -35,6 +39,8 @@ if (app.Environment.IsDevelopment())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
 }
+
+app.UseRateLimiter();
 
 app.MapControllers();
 app.Run();

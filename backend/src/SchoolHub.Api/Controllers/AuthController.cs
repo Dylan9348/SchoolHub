@@ -1,5 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using SchoolHub.Api.RateLimiting;
 using SchoolHub.Application.Users.Commands.CreateUser;
 using SchoolHub.Application.Users.Commands.Login;
 using SchoolHub.Domain.Policies;
@@ -33,6 +35,7 @@ public class AuthController(ISender sender) : Controller
     /// <summary>
     /// Gets the access token and refresh token.
     /// </summary>
+    [EnableRateLimiting(RateLimitPolicies.Login)]
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         [FromBody] LoginCommand request,
